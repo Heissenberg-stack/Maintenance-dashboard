@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "page02v04",
+  "position": {
+    "x": 930,
+    "y": 10,
+    "z": 3000,
+    "width": 160,
+    "height": 54,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Contractor"
+                    }
+                  },
+                  "Property": "contractor_name"
+                }
+              },
+              "queryRef": "Contractor.contractor_name",
+              "nativeQueryRef": "contractor_name"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Contractor'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

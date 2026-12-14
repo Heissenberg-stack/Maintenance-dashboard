@@ -1,0 +1,42 @@
+table Category
+	lineageTag: 501081d8-cb03-4f8d-9abf-af63d89ffa9a
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: 93ca92e7-efd6-477a-aede-3e7d7d6240e7
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column category_1
+		dataType: string
+		lineageTag: 69aee3bb-8d0d-409e-b0a6-cb5220f01b48
+		summarizeBy: none
+		sourceColumn: category_1
+
+	column category_2
+		dataType: string
+		lineageTag: ff5b4dde-b228-4ffd-b30e-562607b8052b
+		summarizeBy: none
+		sourceColumn: category_2
+
+	column category_3
+		dataType: string
+		lineageTag: 241660b1-1c5a-425d-ad5e-ea861bfc07a7
+		summarizeBy: none
+		sourceColumn: category_3
+
+	column category_4
+		dataType: string
+		lineageTag: e3f87f2c-ae58-4d44-b65d-380f40b2c56d
+		summarizeBy: none
+		sourceColumn: category_4
+
+	partition Category = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_category"]}[Data]
+				in
+				    Data

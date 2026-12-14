@@ -1,0 +1,24 @@
+table Technician
+	lineageTag: 3783f0ae-baaa-4297-9bd9-10015c2d8621
+
+	column technician_key
+		dataType: int64
+		isHidden
+		lineageTag: 7d1fa76c-d80d-4e47-bbae-a48a70556e5c
+		summarizeBy: none
+		sourceColumn: technician_key
+
+	column technician_name
+		dataType: string
+		lineageTag: b51cd25b-8391-4e2f-b27d-eff357102326
+		summarizeBy: none
+		sourceColumn: technician_name
+
+	partition Technician = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_technician"]}[Data]
+				in
+				    Data

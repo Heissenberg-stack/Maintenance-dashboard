@@ -1,0 +1,5 @@
+expression SqlServer = "localhost\SQLEXPRESS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e660176e-14a9-47ad-9939-876f19522cfc
+
+expression SqlDatabase = "MaintenanceDW" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eef52b65-670d-4695-b3a9-4bbd45b7dc84

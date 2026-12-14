@@ -1,0 +1,124 @@
+table Date
+	dataCategory: Time
+	lineageTag: 08f4d4f3-f24a-4633-854d-b88af6884a22
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 19aae5bc-1194-4245-8b1c-0831c7e60165
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isKey
+		lineageTag: d55ab6c4-745f-436d-93d7-ec131aa5fb3f
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7243e9ee-5abf-4138-b8c4-1ae4a40232ab
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: bc2004be-7e5e-4d2c-8bd3-e4aa37ba9690
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column quarter_name
+		dataType: string
+		lineageTag: ca1fc9bb-0c14-40d0-a49e-7fc0771ccfd9
+		summarizeBy: none
+		sourceColumn: quarter_name
+
+	column month
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c6954b6f-58c3-4f13-a318-98cd48796564
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		sortByColumn: month
+		lineageTag: 0938e9f6-512f-4d4c-ad62-cf134fb04dc5
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column month_short
+		dataType: string
+		sortByColumn: month
+		lineageTag: 4c6d281b-1b52-4a9d-9e53-9a67dacd0b4d
+		summarizeBy: none
+		sourceColumn: month_short
+
+	column year_month
+		dataType: string
+		lineageTag: d4c45585-2962-441a-a3e7-c962b1eb7381
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 758b3a0d-1dbd-41ff-b6b5-5ed994a4f830
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 179c887f-b89b-47fb-a4f8-3d1f9f231775
+		summarizeBy: none
+		sourceColumn: day
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: fe440426-c839-425c-b38e-eea99a95f316
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column day_name
+		dataType: string
+		sortByColumn: day_of_week
+		lineageTag: a76c514a-6061-40da-b27c-910b6acf7670
+		summarizeBy: none
+		sourceColumn: day_name
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 778539e3-8a58-4018-975a-44293c8e451c
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column half_month
+		dataType: int64
+		formatString: 0
+		lineageTag: b12e1efd-6866-4f61-a481-533ab20630f0
+		summarizeBy: none
+		sourceColumn: half_month
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_date"]}[Data],
+				    Fact = Source{[Schema="pbi", Item="vw_fact_ticket"]}[Data],
+				    MinKey = List.Min(Fact[created_date_key]),
+				    MaxKey = List.Max(Fact[created_date_key]),
+				    FirstDay = #date(Number.IntegerDivide(MinKey, 10000), Number.Mod(Number.IntegerDivide(MinKey, 100), 100), 1),
+				    LastDay = Date.EndOfMonth(#date(Number.IntegerDivide(MaxKey, 10000), Number.Mod(Number.IntegerDivide(MaxKey, 100), 100), 1)),
+				    Kept = Table.SelectRows(Data, each Date.From([date]) >= FirstDay and Date.From([date]) <= LastDay)
+				in
+				    Kept

@@ -1,0 +1,396 @@
+table Tickets
+	lineageTag: 3e1d5733-acb2-4bd0-b263-8a9c4f6c44b2
+
+	measure 'Tickets Created' = COUNTROWS ( Tickets )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: d45d0148-8d86-4097-bada-bb1762f5c368
+
+	measure 'Tickets Resolved' = CALCULATE ( COUNTROWS ( Tickets ), USERELATIONSHIP ( Tickets[resolved_date_key], 'Date'[date_key] ), NOT ISBLANK ( Tickets[resolved_date_key] ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 89e1608d-1d9e-4208-a7bf-490f7ed34eca
+
+	measure 'Tickets Completed' = CALCULATE ( [Tickets Resolved], Tickets[status_group] = "Completed" )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: aba2aeeb-32f4-4d3b-aef8-247748d26b2c
+
+	measure 'Tickets Not Executed' = CALCULATE ( [Tickets Resolved], Tickets[status_group] = "Not executed" )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 89c4ce98-0511-4c4f-ac10-701c56d8a3fa
+
+	measure 'Net Backlog Change' = [Tickets Created] - [Tickets Resolved]
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 1182fb60-52e2-439a-9377-e92da34e936f
+
+	measure 'Tickets Created PM' = CALCULATE ( [Tickets Created], DATEADD ( 'Date'[date], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: bcd1f8e0-8f7b-4913-a303-fc88aeacd4ad
+
+	measure 'Tickets Created MoM %' = DIVIDE ( [Tickets Created] - [Tickets Created PM], [Tickets Created PM] )
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: 3831d037-c7d7-4f61-8db4-6a2a7085ef62
+
+	measure 'Tickets Created PY' = CALCULATE ( [Tickets Created], SAMEPERIODLASTYEAR ( 'Date'[date] ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 6d43a9ec-292e-471e-8341-224687d05d98
+
+	measure 'Tickets Created YoY %' = DIVIDE ( [Tickets Created] - [Tickets Created PY], [Tickets Created PY] )
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: fe00211c-ff9f-4058-9f62-cc79640052a8
+
+	measure 'Open Tickets Now' = CALCULATE ( COUNTROWS ( Tickets ), Tickets[is_open] = TRUE (), REMOVEFILTERS ( 'Date' ) )
+		formatString: #,0
+		displayFolder: 2 Backlog
+		lineageTag: b55262c1-32e8-404c-b23a-558149609b79
+
+	measure 'Open Overdue Now' = CALCULATE ( COUNTROWS ( Tickets ), Tickets[is_open_overdue] = TRUE (), REMOVEFILTERS ( 'Date' ) )
+		formatString: #,0
+		displayFolder: 2 Backlog
+		lineageTag: 5aaf41e7-b3f4-4bd6-9463-692fc1b35fb9
+
+	measure 'Open Overdue %' = DIVIDE ( [Open Overdue Now], [Open Tickets Now] )
+		formatString: 0.0%
+		displayFolder: 2 Backlog
+		lineageTag: 0dc1f1bb-43e8-412f-8985-03cf26913294
+
+	measure 'Avg Open Age (days)' = CALCULATE ( AVERAGE ( Tickets[open_age_days] ), REMOVEFILTERS ( 'Date' ) )
+		formatString: #,0.0
+		displayFolder: 2 Backlog
+		lineageTag: e3c7acf1-46f6-4347-990d-c0282023684d
+
+	measure 'Backlog at Period End' = ```
+			VAR EndKey = MAX ( 'Date'[date_key] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( Tickets ),
+			        REMOVEFILTERS ( 'Date' ),
+			        FILTER (
+			            ALL ( Tickets[created_date_key], Tickets[resolved_date_key] ),
+			            Tickets[created_date_key] <= EndKey
+			                && ( ISBLANK ( Tickets[resolved_date_key] ) || Tickets[resolved_date_key] > EndKey )
+			        )
+			    )
+			```
+		formatString: #,0
+		displayFolder: 2 Backlog
+		lineageTag: c9c9749d-2ad4-4b58-b29b-15419bf6bb12
+
+	measure 'Completion Rate %' = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Tickets[status_group] = "Completed" ), [Tickets Created] )
+		formatString: 0.0%
+		displayFolder: 2 Backlog
+		lineageTag: 132fb69d-bfad-4551-85d3-cc6f239409c4
+
+	measure 'Not Executed Rate %' = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Tickets[status_group] = "Not executed" ), [Tickets Created] )
+		formatString: 0.0%
+		displayFolder: 2 Backlog
+		lineageTag: b166649d-a244-43af-ac22-47480b1a01be
+
+	measure 'Avg Resolution Hours' = CALCULATE ( AVERAGE ( Tickets[resolution_hours] ), Tickets[is_time_valid] = TRUE () )
+		formatString: #,0.0
+		displayFolder: 3 Resolution time
+		lineageTag: 5f9ec3a8-52e3-437d-8fca-4eb59c2f4a95
+
+	measure 'Median Resolution Hours' = CALCULATE ( MEDIAN ( Tickets[resolution_hours] ), Tickets[is_time_valid] = TRUE () )
+		formatString: #,0.0
+		displayFolder: 3 Resolution time
+		lineageTag: 28a8d9f8-bcb7-4012-bdce-a9d35276d5fd
+
+	measure 'P90 Resolution Hours' = CALCULATE ( PERCENTILE.INC ( Tickets[resolution_hours], 0.9 ), Tickets[is_time_valid] = TRUE () )
+		formatString: #,0.0
+		displayFolder: 3 Resolution time
+		lineageTag: ea23ed5f-7c66-4bcf-8736-d00da05afeb5
+
+	measure 'Avg Resolution Days' = DIVIDE ( [Avg Resolution Hours], 24 )
+		formatString: #,0.0
+		displayFolder: 3 Resolution time
+		lineageTag: 369840b6-1128-457c-842d-74a8c8a9244d
+
+	measure 'SLA Judged Tickets' = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[sla_met] ) )
+		formatString: #,0
+		displayFolder: 4 SLA
+		lineageTag: 9b9eb096-4c81-487b-9618-d4d434ca7125
+
+	measure 'SLA Met Tickets' = CALCULATE ( COUNTROWS ( Tickets ), Tickets[sla_met] = 1 )
+		formatString: #,0
+		displayFolder: 4 SLA
+		lineageTag: 3518d374-2d98-4df2-bfd7-540cfcb9d9b8
+
+	measure 'SLA Breached Tickets' = CALCULATE ( COUNTROWS ( Tickets ), Tickets[sla_met] = 0 )
+		formatString: #,0
+		displayFolder: 4 SLA
+		lineageTag: 7df2d13f-1c4c-4cbe-9c28-2b408f772f9d
+
+	measure 'SLA Compliance %' = DIVIDE ( [SLA Met Tickets], [SLA Judged Tickets] )
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: b455d375-1593-4597-8ee5-2f5133146947
+
+	measure 'SLA Target %' = 0.9
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: bf2cfdc4-9e86-4be7-83b8-884563b75c1b
+
+	measure 'SLA Gap to Target' = [SLA Compliance %] - [SLA Target %]
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: dd4342a6-de82-405f-842c-47642acf4bcb
+
+	measure 'Rated Tickets' = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[sms_rating_score] ) )
+		formatString: #,0
+		displayFolder: 5 Feedback
+		lineageTag: 2258571c-f0c3-45ff-a896-a415586d52d9
+
+	measure 'Rating Response %' = DIVIDE ( [Rated Tickets], CALCULATE ( COUNTROWS ( Tickets ), Tickets[status_group] = "Completed" ) )
+		formatString: 0.0%
+		displayFolder: 5 Feedback
+		lineageTag: 67c8640d-457e-48f5-950e-2c24142e1b07
+
+	measure 'Avg SMS Rating' = AVERAGE ( Tickets[sms_rating_score] )
+		formatString: 0.00
+		displayFolder: 5 Feedback
+		lineageTag: 38cf394a-950c-45e2-a926-63a3ab6ccf58
+
+	measure 'CSAT %' = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Tickets[sms_rating_score] >= 3 ), [Rated Tickets] )
+		formatString: 0.0%
+		displayFolder: 5 Feedback
+		lineageTag: 89e1509d-7cfe-4884-9ae4-4c0dbe664f8a
+
+	measure 'Repeat Call Tickets' = CALCULATE ( COUNTROWS ( Tickets ), Tickets[calls_last_90_days] >= 3 )
+		formatString: #,0
+		displayFolder: 5 Feedback
+		lineageTag: b99a363a-8624-4d07-bf10-63ab9705c9eb
+
+	measure 'Repeat Call %' = DIVIDE ( [Repeat Call Tickets], [Tickets Created] )
+		formatString: 0.0%
+		displayFolder: 5 Feedback
+		lineageTag: 9eb0f3f4-de83-4040-9b03-9df62eb17b05
+
+	measure 'Contractor Share %' = DIVIDE ( [Tickets Created], CALCULATE ( [Tickets Created], ALLSELECTED ( Contractor ) ) )
+		formatString: 0.0%
+		displayFolder: 6 Ranking
+		lineageTag: 5cb42cb8-636e-46d7-8ff4-4027ea340aad
+
+	measure 'Tickets per Unit' = DIVIDE ( [Tickets Created], DISTINCTCOUNT ( Tickets[location_key] ) )
+		formatString: #,0.00
+		displayFolder: 6 Ranking
+		lineageTag: 96f1b874-d9f4-4a0e-bf7e-5369002c92ba
+
+	measure 'Data Through' = "Data through " & FORMAT ( CALCULATE ( MAX ( Tickets[created_datetime] ), REMOVEFILTERS () ), "d mmm yyyy" )
+		displayFolder: 7 Labels
+		lineageTag: 2e05766d-3bb3-4ef9-a0ac-c50380ae2667
+
+	column ticket_number
+		dataType: string
+		lineageTag: ca6c81cf-f2e6-4ece-bb80-8738a4a05f6e
+		summarizeBy: none
+		sourceColumn: ticket_number
+
+	column created_date_key
+		dataType: int64
+		isHidden
+		lineageTag: ed2974f1-9295-40ac-aa10-6f5f43813fc7
+		summarizeBy: none
+		sourceColumn: created_date_key
+
+	column completed_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 03ed3c92-bb2e-4b07-8b52-f6a621fd6668
+		summarizeBy: none
+		sourceColumn: completed_date_key
+
+	column status_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 405f0be8-63fb-40ab-91c6-cb5b505af41d
+		summarizeBy: none
+		sourceColumn: status_date_key
+
+	column resolved_date_key
+		dataType: int64
+		isHidden
+		lineageTag: 513834d2-6208-4bd7-a938-6f08c78615e8
+		summarizeBy: none
+		sourceColumn: resolved_date_key
+
+	column created_datetime
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 62d0bdd2-eb2f-4a74-bfa3-d3ec6d04ffe9
+		summarizeBy: none
+		sourceColumn: created_datetime
+
+	column completed_datetime
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 89d47ab7-d451-48a1-aaf1-461895f2344a
+		summarizeBy: none
+		sourceColumn: completed_datetime
+
+	column priority_key
+		dataType: int64
+		isHidden
+		lineageTag: 51a42858-f63b-4518-bbc6-daff18f2278e
+		summarizeBy: none
+		sourceColumn: priority_key
+
+	column status_key
+		dataType: int64
+		isHidden
+		lineageTag: 6d1eb07a-c487-4b3a-9a76-35e2c6df8d71
+		summarizeBy: none
+		sourceColumn: status_key
+
+	column contractor_key
+		dataType: int64
+		isHidden
+		lineageTag: 9323e9bd-cfca-4440-bda6-d0ff728d5baa
+		summarizeBy: none
+		sourceColumn: contractor_key
+
+	column supervisor_key
+		dataType: int64
+		isHidden
+		lineageTag: 1f8838d6-572e-4c72-962d-323a48a16c55
+		summarizeBy: none
+		sourceColumn: supervisor_key
+
+	column location_key
+		dataType: int64
+		isHidden
+		lineageTag: 47add98f-ceb3-4fe7-8adf-6620f705ca10
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: 0a632fa4-f30d-442a-abc4-2dd3ef412f64
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column channel_key
+		dataType: int64
+		isHidden
+		lineageTag: f1b96cd8-6f1a-475e-8215-688cc39436f1
+		summarizeBy: none
+		sourceColumn: channel_key
+
+	column technician_key
+		dataType: int64
+		isHidden
+		lineageTag: 3c5fbf17-39be-46ce-8c77-e816ee43847b
+		summarizeBy: none
+		sourceColumn: technician_key
+
+	column resolution_hours
+		dataType: double
+		lineageTag: 2abf1c0e-3cd2-457d-9efb-833022e55468
+		summarizeBy: none
+		sourceColumn: resolution_hours
+
+	column is_resolution_outlier
+		dataType: boolean
+		isHidden
+		lineageTag: df9b97bf-745c-4e9c-a7bf-30bb87a560cb
+		summarizeBy: none
+		sourceColumn: is_resolution_outlier
+
+	column sms_rating
+		dataType: string
+		lineageTag: d868b323-6a79-4040-b786-d5cfe52474a7
+		summarizeBy: none
+		sourceColumn: sms_rating
+
+	column sms_rating_score
+		dataType: int64
+		formatString: 0
+		lineageTag: d1d964a2-d65f-4103-9b08-8ba6a4a259a5
+		summarizeBy: none
+		sourceColumn: sms_rating_score
+
+	column calls_last_90_days
+		dataType: int64
+		formatString: 0
+		lineageTag: cea5071e-4d64-424e-8d6e-6d00ceec6ea5
+		summarizeBy: none
+		sourceColumn: calls_last_90_days
+
+	column calls_last_1_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 32fb97e4-25a0-4136-a836-d6dab5d57d2c
+		summarizeBy: none
+		sourceColumn: calls_last_1_year
+
+	column status_group
+		dataType: string
+		lineageTag: f28ec4d1-e150-481b-9319-f68d6b1fd1da
+		summarizeBy: none
+		sourceColumn: status_group
+
+	column sla_target_hours
+		dataType: double
+		isHidden
+		lineageTag: d72dcf2c-8cc4-478e-973a-52f781ad53f7
+		summarizeBy: none
+		sourceColumn: sla_target_hours
+
+	column is_open
+		dataType: boolean
+		isHidden
+		lineageTag: 2274d812-e18b-4c3b-bc7a-645985892864
+		summarizeBy: none
+		sourceColumn: is_open
+
+	column is_completed
+		dataType: boolean
+		isHidden
+		lineageTag: 4f7fccfe-e142-45e3-a12d-92ada361c218
+		summarizeBy: none
+		sourceColumn: is_completed
+
+	column is_time_valid
+		dataType: boolean
+		isHidden
+		lineageTag: 7ffff028-b75d-4a14-bf8c-fcc670f3f48f
+		summarizeBy: none
+		sourceColumn: is_time_valid
+
+	column sla_met
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 7d02641a-4058-4a09-89f9-c5ec281aa8d6
+		summarizeBy: none
+		sourceColumn: sla_met
+
+	column is_open_overdue
+		dataType: boolean
+		isHidden
+		lineageTag: 6404fa6e-c737-4cb4-b55a-01ec16b173c2
+		summarizeBy: none
+		sourceColumn: is_open_overdue
+
+	column open_age_days
+		dataType: double
+		lineageTag: 233cc184-856e-4e59-a251-ecfd57be1edf
+		summarizeBy: none
+		sourceColumn: open_age_days
+
+	partition Tickets = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_fact_ticket"]}[Data]
+				in
+				    Data

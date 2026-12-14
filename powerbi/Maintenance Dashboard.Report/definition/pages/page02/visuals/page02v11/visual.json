@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "page02v11",
+  "position": {
+    "x": 1061.7,
+    "y": 74,
+    "z": 10000,
+    "width": 198.3,
+    "height": 96,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "P90 Resolution Hours"
+                }
+              },
+              "queryRef": "Tickets.P90 Resolution Hours",
+              "nativeQueryRef": "P90 Resolution Hours"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

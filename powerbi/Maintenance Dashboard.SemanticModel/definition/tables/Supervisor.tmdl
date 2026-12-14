@@ -1,0 +1,30 @@
+table Supervisor
+	lineageTag: 068915fb-2cd9-420a-81b4-33dd574c84cb
+
+	column supervisor_key
+		dataType: int64
+		isHidden
+		lineageTag: 184020f5-bfb5-44af-9480-ab998e8e061b
+		summarizeBy: none
+		sourceColumn: supervisor_key
+
+	column supervisor_bp
+		dataType: string
+		lineageTag: f98d2b30-7305-4384-8a68-365a017a01c6
+		summarizeBy: none
+		sourceColumn: supervisor_bp
+
+	column supervisor_name
+		dataType: string
+		lineageTag: d6b0832f-6662-4b24-97f5-ebc6a79e57f2
+		summarizeBy: none
+		sourceColumn: supervisor_name
+
+	partition Supervisor = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_supervisor"]}[Data]
+				in
+				    Data

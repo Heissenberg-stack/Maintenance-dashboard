@@ -1,0 +1,186 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "page02v14",
+  "position": {
+    "x": 20,
+    "y": 445,
+    "z": 13000,
+    "width": 1240,
+    "height": 260,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Priority"
+                    }
+                  },
+                  "Property": "priority_code"
+                }
+              },
+              "queryRef": "Priority.priority_code",
+              "nativeQueryRef": "priority_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Priority"
+                    }
+                  },
+                  "Property": "priority_name"
+                }
+              },
+              "queryRef": "Priority.priority_name",
+              "nativeQueryRef": "priority_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Priority"
+                    }
+                  },
+                  "Property": "sla_target_hours"
+                }
+              },
+              "queryRef": "Priority.sla_target_hours",
+              "nativeQueryRef": "sla_target_hours"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "Tickets Created"
+                }
+              },
+              "queryRef": "Tickets.Tickets Created",
+              "nativeQueryRef": "Tickets Created"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "SLA Judged Tickets"
+                }
+              },
+              "queryRef": "Tickets.SLA Judged Tickets",
+              "nativeQueryRef": "SLA Judged Tickets"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "SLA Met Tickets"
+                }
+              },
+              "queryRef": "Tickets.SLA Met Tickets",
+              "nativeQueryRef": "SLA Met Tickets"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "SLA Breached Tickets"
+                }
+              },
+              "queryRef": "Tickets.SLA Breached Tickets",
+              "nativeQueryRef": "SLA Breached Tickets"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "SLA Compliance %"
+                }
+              },
+              "queryRef": "Tickets.SLA Compliance %",
+              "nativeQueryRef": "SLA Compliance %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "Median Resolution Hours"
+                }
+              },
+              "queryRef": "Tickets.Median Resolution Hours",
+              "nativeQueryRef": "Median Resolution Hours"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "P90 Resolution Hours"
+                }
+              },
+              "queryRef": "Tickets.P90 Resolution Hours",
+              "nativeQueryRef": "P90 Resolution Hours"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'SLA by priority (targets: E 4h, P1 24h, P2 72h, P3 7d, FR 14d)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

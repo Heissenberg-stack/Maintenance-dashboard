@@ -1,0 +1,30 @@
+table Contractor
+	lineageTag: 49d06196-fa22-43f2-b140-7c1f69ff17db
+
+	column contractor_key
+		dataType: int64
+		isHidden
+		lineageTag: 5fdeb228-bd96-45b0-be81-30118bde663b
+		summarizeBy: none
+		sourceColumn: contractor_key
+
+	column contractor_bp
+		dataType: string
+		lineageTag: 8202a040-2302-44b9-8b21-7651e8bc4cdb
+		summarizeBy: none
+		sourceColumn: contractor_bp
+
+	column contractor_name
+		dataType: string
+		lineageTag: b1ae14fc-73f6-4bee-b4a2-bc3cc6fae649
+		summarizeBy: none
+		sourceColumn: contractor_name
+
+	partition Contractor = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_contractor"]}[Data]
+				in
+				    Data

@@ -1,0 +1,60 @@
+table Location
+	lineageTag: 822a29dd-ae56-4e19-b25e-72ddbe03768a
+
+	column location_key
+		dataType: int64
+		isHidden
+		lineageTag: 03dc6726-b41d-4bd4-867e-bdca7e6c828c
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column functional_location
+		dataType: string
+		lineageTag: dfc99d09-0423-4d3b-935b-bd6caa3a40b5
+		summarizeBy: none
+		sourceColumn: functional_location
+
+	column region
+		dataType: string
+		lineageTag: e8f9e710-a162-43b9-b582-517625b7230d
+		summarizeBy: none
+		sourceColumn: region
+
+	column portfolio
+		dataType: string
+		lineageTag: 161d1423-4df6-4676-9c60-99a96be99ab7
+		summarizeBy: none
+		sourceColumn: portfolio
+
+	column asset_type
+		dataType: string
+		lineageTag: f35822e8-75f0-4fd8-8945-746f47d1b913
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column building
+		dataType: string
+		lineageTag: 23e3de1d-d301-4706-8c83-fd931b8592b9
+		summarizeBy: none
+		sourceColumn: building
+
+	column floor
+		dataType: string
+		lineageTag: 2eb76534-b72a-40b5-9130-8ad6553255d3
+		summarizeBy: none
+		sourceColumn: floor
+
+	column unit
+		dataType: string
+		lineageTag: f71cde43-e226-4620-ae31-f3d533fa519c
+		summarizeBy: none
+		sourceColumn: unit
+
+	partition Location = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema="pbi", Item="vw_location"]}[Data]
+				in
+				    Data

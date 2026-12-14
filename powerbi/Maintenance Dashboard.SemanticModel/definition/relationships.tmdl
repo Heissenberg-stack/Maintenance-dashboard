@@ -1,0 +1,40 @@
+relationship 4393146e-c01d-4ba7-a7df-ab70758d7d2f
+	fromColumn: Tickets.created_date_key
+	toColumn: Date.date_key
+
+relationship e75a305f-4b34-4d74-a372-cd91542be413
+	isActive: false
+	fromColumn: Tickets.resolved_date_key
+	toColumn: Date.date_key
+
+relationship 6e431368-43a8-498d-bf06-3e5bb7d38392
+	fromColumn: Tickets.priority_key
+	toColumn: Priority.priority_key
+
+relationship c94e4167-f5d6-4958-9d6d-a2b92815bb7c
+	fromColumn: Tickets.status_key
+	toColumn: Status.status_key
+
+relationship e114c597-c9d7-4bee-a4b5-7d4c8af00ae3
+	fromColumn: Tickets.contractor_key
+	toColumn: Contractor.contractor_key
+
+relationship 38cda648-0be4-49dc-bfc8-5308e6204e80
+	fromColumn: Tickets.supervisor_key
+	toColumn: Supervisor.supervisor_key
+
+relationship 9d77ae49-0446-492a-a83b-dcf04846fad0
+	fromColumn: Tickets.location_key
+	toColumn: Location.location_key
+
+relationship 03718a04-8e35-4b4f-bf0f-449ea0e423e6
+	fromColumn: Tickets.category_key
+	toColumn: Category.category_key
+
+relationship b47d47b6-7f62-43f6-b78e-a2810df553ea
+	fromColumn: Tickets.channel_key
+	toColumn: Channel.channel_key
+
+relationship a02895ee-0be8-4de7-967d-6685567f5430
+	fromColumn: Tickets.technician_key
+	toColumn: Technician.technician_key

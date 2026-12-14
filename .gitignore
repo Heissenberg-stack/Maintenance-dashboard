@@ -1,0 +1,14 @@
+# Raw data stays local, never committed
+*.csv
+*.CSV
+Datasets/**/*.csv
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix.bak
+
+# OS / editor
+Thumbs.db
+.DS_Store
+desktop.ini

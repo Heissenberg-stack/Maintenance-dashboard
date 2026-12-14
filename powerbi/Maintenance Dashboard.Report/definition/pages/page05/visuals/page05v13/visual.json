@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "page05v13",
+  "position": {
+    "x": 435,
+    "y": 185,
+    "z": 12000,
+    "width": 405,
+    "height": 260,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Priority"
+                    }
+                  },
+                  "Property": "priority_code"
+                }
+              },
+              "queryRef": "Priority.priority_code",
+              "nativeQueryRef": "priority_code",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "Open Tickets Now"
+                }
+              },
+              "queryRef": "Tickets.Open Tickets Now",
+              "nativeQueryRef": "Open Tickets Now"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tickets"
+                    }
+                  },
+                  "Property": "Open Overdue Now"
+                }
+              },
+              "queryRef": "Tickets.Open Overdue Now",
+              "nativeQueryRef": "Open Overdue Now"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open and overdue by priority'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

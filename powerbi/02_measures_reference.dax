@@ -1,0 +1,120 @@
+// =====================================================================
+// DAX measures for the maintenance dashboard
+// Tables in the model (from the pbi.* views):
+//   Tickets  (pbi.vw_fact_ticket)   Date (pbi.vw_date)   Priority   Status
+//   Contractor   Supervisor   Location   Category   Channel
+// Relationships: Tickets[created_date_key] -> Date[date_key] (active)
+//                Tickets[resolved_date_key] -> Date[date_key] (inactive)
+// Put all measures in an empty table called _Measures.
+// =====================================================================
+
+// ---------- Volume ----------
+Tickets Created = COUNTROWS ( Tickets )
+
+Tickets Resolved =
+CALCULATE ( COUNTROWS ( Tickets ),
+    USERELATIONSHIP ( Tickets[resolved_date_key], 'Date'[date_key] ),
+    NOT ISBLANK ( Tickets[resolved_date_key] ) )
+
+Tickets Completed =
+CALCULATE ( [Tickets Resolved], Tickets[is_completed] = TRUE () )
+
+Tickets Not Executed =
+CALCULATE ( [Tickets Resolved], Status[status_group] = "Not executed" )
+
+Net Backlog Change = [Tickets Created] - [Tickets Resolved]
+
+Tickets Created PM = CALCULATE ( [Tickets Created], DATEADD ( 'Date'[date], -1, MONTH ) )
+
+Tickets Created MoM % = DIVIDE ( [Tickets Created] - [Tickets Created PM], [Tickets Created PM] )
+
+Tickets Created PY = CALCULATE ( [Tickets Created], SAMEPERIODLASTYEAR ( 'Date'[date] ) )
+
+Tickets Created YoY % = DIVIDE ( [Tickets Created] - [Tickets Created PY], [Tickets Created PY] )
+
+Avg Tickets per Day = DIVIDE ( [Tickets Created], COUNTROWS ( 'Date' ) )
+
+// ---------- Status and backlog ----------
+Open Tickets Now = CALCULATE ( COUNTROWS ( Tickets ), Tickets[is_open] = TRUE (), REMOVEFILTERS ( 'Date' ) )
+
+Open Overdue Now = CALCULATE ( COUNTROWS ( Tickets ), Tickets[is_open_overdue] = TRUE (), REMOVEFILTERS ( 'Date' ) )
+
+Open Overdue % = DIVIDE ( [Open Overdue Now], [Open Tickets Now] )
+
+Avg Open Age (days) = CALCULATE ( AVERAGE ( Tickets[open_age_days] ), REMOVEFILTERS ( 'Date' ) )
+
+// Tickets still open at the end of the selected period (works on a monthly trend line)
+Backlog at Period End =
+VAR EndKey = MAX ( 'Date'[date_key] )
+RETURN
+CALCULATE ( COUNTROWS ( Tickets ),
+    REMOVEFILTERS ( 'Date' ),
+    FILTER ( ALL ( Tickets[created_date_key], Tickets[resolved_date_key] ),
+        Tickets[created_date_key] <= EndKey
+            && ( ISBLANK ( Tickets[resolved_date_key] ) || Tickets[resolved_date_key] > EndKey ) ) )
+
+Completion Rate % = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Tickets[is_completed] = TRUE () ), [Tickets Created] )
+
+Not Executed Rate % = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Status[status_group] = "Not executed" ), [Tickets Created] )
+
+// ---------- Resolution time (completed, valid, non-outlier tickets; by created date) ----------
+Avg Resolution Hours = CALCULATE ( AVERAGE ( Tickets[resolution_hours] ), Tickets[is_time_valid] = TRUE () )
+
+Median Resolution Hours = CALCULATE ( MEDIAN ( Tickets[resolution_hours] ), Tickets[is_time_valid] = TRUE () )
+
+P90 Resolution Hours = CALCULATE ( PERCENTILE.INC ( Tickets[resolution_hours], 0.9 ), Tickets[is_time_valid] = TRUE () )
+
+Avg Resolution Days = DIVIDE ( [Avg Resolution Hours], 24 )
+
+// ---------- SLA (targets: E 4h, P1 24h, P2 72h, P3 168h, FR 336h) ----------
+SLA Judged Tickets = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[sla_met] ) )
+
+SLA Met Tickets = CALCULATE ( COUNTROWS ( Tickets ), Tickets[sla_met] = 1 )
+
+SLA Breached Tickets = CALCULATE ( COUNTROWS ( Tickets ), Tickets[sla_met] = 0 )
+
+SLA Compliance % = DIVIDE ( [SLA Met Tickets], [SLA Judged Tickets] )
+
+SLA Target % = 0.9   // KPI goal line, change it if the contract says otherwise
+
+SLA Gap to Target (pts) = [SLA Compliance %] - [SLA Target %]
+
+SLA Status Colour =
+SWITCH ( TRUE (),
+    ISBLANK ( [SLA Compliance %] ), "#9E9E9E",
+    [SLA Compliance %] >= [SLA Target %], "#2E7D32",
+    [SLA Compliance %] >= [SLA Target %] - 0.1, "#F9A825",
+    "#C62828" )
+
+// ---------- Customer feedback (SMS rating: 4 very satisfied .. 1 very dissatisfied) ----------
+Rated Tickets = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[sms_rating_score] ) )
+
+Rating Response % = DIVIDE ( [Rated Tickets], [Tickets Completed] )
+
+Avg SMS Rating = AVERAGE ( Tickets[sms_rating_score] )
+
+CSAT % = DIVIDE ( CALCULATE ( COUNTROWS ( Tickets ), Tickets[sms_rating_score] >= 3 ), [Rated Tickets] )
+
+// ---------- Repeat calls (3+ calls from the same caller within 90 days) ----------
+Repeat Call Tickets = CALCULATE ( COUNTROWS ( Tickets ), Tickets[calls_last_90_days] >= 3 )
+
+Repeat Call % = DIVIDE ( [Repeat Call Tickets], [Tickets Created] )
+
+// ---------- Contractor and location ranking ----------
+Contractor Rank by SLA =
+IF ( HASONEVALUE ( Contractor[contractor_name] ),
+    RANKX ( ALLSELECTED ( Contractor[contractor_name] ), [SLA Compliance %], , DESC, DENSE ) )
+
+Contractor Share of Tickets % =
+DIVIDE ( [Tickets Created], CALCULATE ( [Tickets Created], ALLSELECTED ( Contractor ) ) )
+
+Tickets per Unit = DIVIDE ( [Tickets Created], DISTINCTCOUNT ( Tickets[location_key] ) )
+
+Building Rank by Volume =
+IF ( HASONEVALUE ( Location[building] ),
+    RANKX ( ALLSELECTED ( Location[building] ), [Tickets Created], , DESC, DENSE ) )
+
+// ---------- Labels ----------
+Data Through = "Data through " & FORMAT ( CALCULATE ( MAX ( Tickets[created_datetime] ), REMOVEFILTERS () ), "d mmm yyyy" )
+
+Data Gap Note = "16–30 Jun 2026 file not yet loaded; June 2026 volume is about half"
