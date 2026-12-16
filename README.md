@@ -3,6 +3,9 @@
 I built this to track reactive maintenance tickets. The CRM exports a CSV of tickets twice a month, and I wanted a proper SQL Server warehouse behind it instead of a pile of spreadsheets, plus a Power BI report that reads straight from the local server.
 
 <img width="1311" height="759" alt="Dashboard screenshot" src="https://github.com/user-attachments/assets/a6780136-bb24-4447-81a1-6dbffc7ee9c6" />
+Project diagram 
+<img width="1386" height="812" alt="image" src="https://github.com/user-attachments/assets/91d96209-e697-4aec-ae07-a8add14595d4" />
+
 
 ## How it fits together
 
@@ -56,5 +59,6 @@ The raw CSVs aren't in the repo. They contain tenant names and phone numbers, so
 ## Each month
 
 Drop the new export into `C:\MaintenanceData\` under a new file name, run the same `EXEC` line, check that every step says OK, then refresh Power BI. Files that were already loaded get skipped, so running it twice does no harm.
+
 
 More detail is in [sql/HOW_TO_RUN.md](sql/HOW_TO_RUN.md).
