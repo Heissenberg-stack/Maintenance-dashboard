@@ -40,11 +40,6 @@ powerbi/
 
 The raw CSVs aren't in the repo. They contain tenant names and phone numbers, so `.gitignore` keeps them out.
 
-## You'll need
-
-- SQL Server 2017 or newer. Express or Developer edition is fine, both are free. Mine runs as `.\SQLEXPRESS`.
-- SQL Server Management Studio
-- Power BI Desktop
 
 ## First run
 
